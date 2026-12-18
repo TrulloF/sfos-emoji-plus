@@ -40,4 +40,4 @@ def tar(name,items):
             ti=tarfile.TarInfo(s+'.png'); ti.size=len(d); ti.mode=0o644; t.addfile(ti,io.BytesIO(d))
 tar('new.tar.gz',[(s,out[s]) for s in new]); tar('newlook.tar.gz',[(s,out[s]) for s in old])
 tar('oldlook.tar.gz',[(s,png(K+'emoji/'+s+'.gif')) for s in old])
-open(R+'/original.sha256','w',newline='\n').write(''.join(hashlib.sha256(open(K+f,'rb').read()).hexdigest()+'  '+f+'\n' for f in ('EmojiLibrary.qml','EmojiSymbolKey.qml','EmojiCfgSymbolKey.qml')))
+open(R+'/original.sha256','w',newline='\n').write(''.join(hashlib.sha256(open(K+f,'rb').read()).hexdigest()+'  '+f+'\n' for f in ('EmojiLibrary.qml','EmojiSymbolKey.qml','EmojiCfgSymbolKey.qml','EmojiConfiguration.qml')))
