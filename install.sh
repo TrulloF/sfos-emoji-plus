@@ -1,0 +1,50 @@
+#!/bin/sh
+# Adds the emoji of Unicode 7 to 17 to the Emoji+ keyboard (keyboard-custom-emoji 0.4.7).
+# Run as root:  sh install.sh              add the missing emoji
+#               sh install.sh --new-look   also show the old ones in the new style
+#               sh install.sh --undo       back to the original
+# The original images stay untouched; the new ones are in emoji-plus/.
+set -e
+HERE=$(cd "$(dirname "$0")" && pwd)
+K=${KEYBOARD_DIR:-/usr/share/maliit/plugins/com/jolla/custom_emoji}
+B="$K/original"
+QML="EmojiLibrary.qml EmojiSymbolKey.qml EmojiCfgSymbolKey.qml"
+[ -f "$K/EmojiLibrary.qml" ] || { echo "Emoji+ keyboard not found"; exit 1; }
+
+restore() {
+    [ -d "$B" ] || return 0
+    for f in $QML; do cp -p "$B/$f" "$K/$f"; done
+    rm -rf "$B" "$K/emoji-plus"
+}
+
+case "$1" in
+--undo)
+    [ -d "$B" ] || { echo "not installed"; exit 0; }
+    restore
+    echo "original restored" ;;
+""|--new-look)
+    tar tzf "$HERE/new.tar.gz" > /dev/null
+    OLD=oldlook.tar.gz; [ -z "$1" ] || OLD=newlook.tar.gz
+    tar tzf "$HERE/$OLD" > /dev/null
+    # a reinstalled keyboard package has original files again: the backup is stale then
+    if (cd "$K" && sha256sum -c "$HERE/original.sha256" > /dev/null 2>&1); then rm -rf "$B" "$K/emoji-plus"; else restore; fi
+    (cd "$K" && sha256sum -c "$HERE/original.sha256" > /dev/null 2>&1) || { echo "unknown keyboard version, nothing patched"; exit 1; }
+    mkdir "$B" "$K/emoji-plus"
+    for f in $QML; do cp -p "$K/$f" "$B/$f"; done
+    tar xzf "$HERE/$OLD" -C "$K/emoji-plus"
+    tar xzf "$HERE/new.tar.gz" -C "$K/emoji-plus"
+    chmod 755 "$B" "$K/emoji-plus"
+    chmod 644 "$K"/emoji-plus/*
+    cat "$HERE/EmojiLibrary.qml" > "$K/EmojiLibrary.qml"
+    # a "#" in a file name must be escaped in a URL
+    for f in EmojiSymbolKey.qml EmojiCfgSymbolKey.qml; do
+        sed 's/"emoji\/" + caption + ".gif"/"emoji-plus\/" + caption.replace("#", "%23") + ".png"/' "$B/$f" > "$K/$f"
+        grep -q emoji-plus "$K/$f" || { restore; echo "patching failed, original restored"; exit 1; }
+    done
+    # enlarged preview: the font shows emoji in black and white and combined ones in pieces
+    sed -i 's|^\( *\)y: parent.y - popper.height + Theme.paddingSmall$|&\n\1Image {\n\1    id: popperImage\n\1    anchors.centerIn: parent\n\1    width: Math.min(parent.width, parent.height) * 0.75\n\1    height: width\n\1    visible: emojiKeyboard.useColor === 1\n\1    source: visible \&\& popper.visible \&\& aEmojiSymbolKey.caption !== "" ? "emoji-plus/" + aEmojiSymbolKey.caption.replace("#", "%23") + ".png" : ""\n\1}|; s|^\( *\)id: popperText$|&\n\1visible: emojiKeyboard.useColor !== 1|' "$K/EmojiSymbolKey.qml"
+    [ "$(grep -cE "id: popperImage|visible: emojiKeyboard.useColor !== 1" "$K/EmojiSymbolKey.qml")" = 2 ] || { restore; echo "patching failed, original restored"; exit 1; }
+    echo "installed, $(ls "$K/emoji-plus" | wc -l) emoji" ;;
+*) echo "unknown option $1"; exit 1 ;;
+esac
+echo "now run as defaultuser: systemctl --user restart maliit-server"
