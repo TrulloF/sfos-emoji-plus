@@ -27,17 +27,14 @@ for k,c in enumerate(counts,1):
     flat+=sets[k]; flat+=['']*(-len(flat)%30); lib.append([flat[j:j+30] for j in range(0,len(flat),30)])
 def page(p): return '            ['+',\n             '.join(','.join(f'"{x}"' for x in p[j:j+10]) for j in range(0,30,10))+']'
 txt='property variant emojiChar:\n    [\n    [ emptySet ],\n'+',\n'.join('        [\n'+',\n'.join(page(p) for p in s)+'\n        ]' for s in lib)+'\n    ];\n    '
-open(R+'/EmojiLibrary.qml','w',encoding='utf-8',newline='\n').write((src[:src.index('property variant emojiChar')]+txt+src[src.index('property variant spaceChar'):]).replace('\r\n','\n'))
+open(R+'/EmojiLibrary.qml','w',encoding='utf-8',newline='\n').write((src[:src.index('property variant emojiChar')]+txt+src[src.index('property variant spaceChar'):]).replace('\r\n','\n').replace(' * Contact: Janne Edelman <janne.edelman@gmail.com>\n',' * Contact: Janne Edelman <janne.edelman@gmail.com>\n * Modified 2026 by TrulloF (sfos-emoji-plus): emoji up to Unicode 17 added.\n',1))
 print('pages per set',[len(s) for s in lib],'entries',sum(x!='' for s in lib for p in s for x in p))
 for s,a in zip(lib,(pages[:7],pages[7:11],pages[11:19],pages[19:23],pages[23:])):
     for pn,o in zip(s,a): assert all(y==x or x=='' for x,y in zip(o,pn))
-from PIL import Image
-def png(path):
-    b=io.BytesIO(); Image.open(path).convert('RGBA').save(b,'PNG',optimize=True); return b.getvalue()
 def tar(name,items):
     with tarfile.open(f'{R}/{name}','w:gz',format=tarfile.PAX_FORMAT) as t:
         for s,d in items:
             ti=tarfile.TarInfo(s+'.png'); ti.size=len(d); ti.mode=0o644; t.addfile(ti,io.BytesIO(d))
 tar('new.tar.gz',[(s,out[s]) for s in new]); tar('newlook.tar.gz',[(s,out[s]) for s in old])
-tar('oldlook.tar.gz',[(s,png(K+'emoji/'+s+'.gif')) for s in old])
+# the old look is made on the phone from the keyboard's own images (install.sh)
 open(R+'/original.sha256','w',newline='\n').write(''.join(hashlib.sha256(open(K+f,'rb').read()).hexdigest()+'  '+f+'\n' for f in ('EmojiLibrary.qml','EmojiSymbolKey.qml','EmojiCfgSymbolKey.qml','EmojiConfiguration.qml')))

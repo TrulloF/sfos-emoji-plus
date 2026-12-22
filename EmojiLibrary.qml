@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2014 Janne Edelman.
  * Contact: Janne Edelman <janne.edelman@gmail.com>
+ * Modified 2026 by TrulloF (sfos-emoji-plus): emoji up to Unicode 17 added.
  */
 
 import QtQuick 2.2

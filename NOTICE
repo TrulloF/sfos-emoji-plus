@@ -1,0 +1,15 @@
+sfos-emoji-plus
+Copyright 2026 TrulloF
+
+A patch for the Emoji+ keyboard for Sailfish OS (keyboard-custom-emoji),
+Copyright (c) 2014 Janne Edelman, licensed under the Apache License 2.0.
+EmojiLibrary.qml is a modified copy of that keyboard's file: new emoji were
+added to its pages. install.sh changes three more of its files on the phone.
+
+The images in new.tar.gz and newlook.tar.gz are rendered from Google's Noto
+Color Emoji font (Noto-COLRv1.ttf), licensed under the SIL Open Font License
+1.1; the Noto Emoji images are also available under the Apache License 2.0
+(https://github.com/googlefonts/noto-emoji).
+
+The original Emoji+ images are not included; the "old look" is made on the
+phone from the installed keyboard's own files.

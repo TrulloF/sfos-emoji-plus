@@ -25,14 +25,23 @@ case "$1" in
     echo "original restored" ;;
 ""|--new-look)
     tar tzf "$HERE/new.tar.gz" > /dev/null
-    OLD=oldlook.tar.gz; [ -z "$1" ] || OLD=newlook.tar.gz
-    tar tzf "$HERE/$OLD" > /dev/null
+    [ -z "$1" ] || tar tzf "$HERE/newlook.tar.gz" > /dev/null
     # a reinstalled keyboard package has original files again: the backup is stale then
     if (cd "$K" && sha256sum -c "$HERE/original.sha256" > /dev/null 2>&1); then rm -rf "$B" "$K/emoji-plus"; else restore; fi
     (cd "$K" && sha256sum -c "$HERE/original.sha256" > /dev/null 2>&1) || { echo "unknown keyboard version, nothing patched"; exit 1; }
     mkdir "$B" "$K/emoji-plus"
     for f in $QML; do cp -p "$K/$f" "$B/$f"; done
-    tar xzf "$HERE/$OLD" -C "$K/emoji-plus"
+    if [ -z "$1" ]; then
+        # old look: the keyboard's own images under a .png name (Qt reads GIF
+        # data behind a .png name, not the other way round); they are not
+        # shipped here, because they are not free to distribute
+        for g in "$K"/emoji/*.gif; do
+            n=${g##*/}; n=${n%.gif}
+            [ -n "$n" ] && cp -p "$g" "$K/emoji-plus/$n.png"
+        done
+    else
+        tar xzf "$HERE/newlook.tar.gz" -C "$K/emoji-plus"
+    fi
     tar xzf "$HERE/new.tar.gz" -C "$K/emoji-plus"
     chmod 755 "$B" "$K/emoji-plus"
     chmod 644 "$K"/emoji-plus/*
